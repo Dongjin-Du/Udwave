@@ -48,7 +48,7 @@ Dual-sensor DIs require two simultaneous signals per measurement
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/udwave.git
+git clone https://github.com/Dongjin-Du/udwave.git
 cd udwave
 pip install -r requirements.txt
 pip install -e .
@@ -192,18 +192,6 @@ opt = optimise_threshold(result, w1=0.75, w2=0.25)
 # missed detections are 3x more costly (safety-critical)
 opt = optimise_threshold(result, w1=0.25, w2=0.75)
 ```
-
----
-
-## References
-
-- Welch, P.D. (1967). *IEEE Trans. Audio Electroacoust.*, 15(2), 70–73.
-- Farrar, C.R. & Worden, K. (2007). *Phil. Trans. R. Soc. A*, 365, 303–315.
-- Michaels, J.E. & Michaels, T.E. (2007). *Wave Motion*, 44, 482–492.
-- Lu, Y. & Michaels, J.E. (2005). *Ultrasonics*, 43, 717–731.
-- Sohn, H. et al. (2004). Los Alamos National Laboratory Report LA-13976-MS.
-- Farrar, C.R. & Worden, K. (2012). *Structural Health Monitoring: A
-  Machine Learning Perspective*. Wiley.
 
 ---
 
