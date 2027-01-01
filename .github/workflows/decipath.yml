@@ -1,0 +1,32 @@
+name: DeciPath package
+
+on:
+  push:
+    paths: ["packages/decipath/**", "packages/udwave-indicator/**", "packages/udwave-signal/**", ".github/workflows/decipath.yml"]
+  pull_request:
+    paths: ["packages/decipath/**", "packages/udwave-indicator/**", "packages/udwave-signal/**", ".github/workflows/decipath.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    defaults:
+      run:
+        working-directory: packages/decipath
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[test]" build
+      - run: python -m pytest -q --ignore=tests/test_decipath_bridge.py
+      - run: python examples/indicator_choice.py
+      - run: python examples/three_decisions.py
+      - run: python -m pip install ../udwave-signal ../udwave-indicator
+      - run: python -m pytest -q ../
+      - run: python -m build
