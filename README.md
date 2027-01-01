@@ -1,6 +1,6 @@
 # UDwave
 
-**Guided-wave measurements, repeatable packet selection and traceable time series.**
+**Guided-wave packet selection and damage indicator distributions from repeated measurements.**
 
 A large echo can move between installations. Which smaller packet stays in place?
 UDwave Signal learns a time window from repeated reference measurements and applies it to
@@ -14,16 +14,32 @@ packet has a timing standard deviation of 0.40 µs, compared with 4.02 µs for t
 larger echo. On the next specimen the packet shifts to 123 µs while the window
 stays centered at 120 µs. A missing target is flagged.
 
+## From packets to indicator distributions
+
+UDwave Indicator compares repeated measurements in both directions, including
+each sample against itself. Each matrix entry retains the observed differences,
+pair identifiers, probability weights and an optional fitted model.
+
+![Synthetic EDR distributions for two sample groups](packages/udwave-indicator/docs/distribution-matrix.svg)
+
+Four measurements of A and three of B produce 12 A/B comparisons. With seven
+pulses per measurement you can instead keep 588 pulse pairs. Their shared
+measurement IDs matter when assessing uncertainty.
+
 ## Get started
 
 From this repository's root, using Python 3.10 or newer:
 
 ~~~sh
-python -m pip install ./packages/udwave-signal
+python -m pip install ./packages/udwave-signal ./packages/udwave-indicator
 python packages/udwave-signal/examples/packet_study.py --out study-output
+python packages/udwave-indicator/examples/indicator_study.py --out indicator-output
+python packages/udwave-indicator/examples/signal_bridge.py
 ~~~
 
 [Signal package](packages/udwave-signal/) · [API and data format](packages/udwave-signal/docs/api.md) · [中文手册](packages/udwave-signal/docs/api.zh-CN.md) · [Example](packages/udwave-signal/examples/packet_study.py)
+
+[Indicator package](packages/udwave-indicator/) · [Indicator API](packages/udwave-indicator/docs/api.md) · [指标中文手册](packages/udwave-indicator/docs/api.zh-CN.md) · [Example](packages/udwave-indicator/examples/indicator_study.py)
 
 ## Project layout
 
@@ -33,7 +49,7 @@ boundaries as arrays with row IDs or as CSV and JSON files.
 | Package | Role | Status in this repository |
 | --- | --- | --- |
 | **udwave-signal** | Repeated Tx/Rx traces to packet windows, quality flags and candidate modes | Available from source |
-| udwave-indicator | Signal preparation, damage indicators and pairwise distributions | Planned |
+| **udwave-indicator** | Signal preparation, six indicators, user-defined metrics and pairwise distributions | Available from source |
 | DeciPath | Distribution comparison and cost-sensitive decisions | Planned integration |
 
 Signal processing has no dependency on either downstream project. The measurement
