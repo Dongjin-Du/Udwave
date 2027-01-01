@@ -1,0 +1,29 @@
+name: Signal package
+
+on:
+  push:
+    paths: ["packages/udwave-signal/**", ".github/workflows/signal.yml"]
+  pull_request:
+    paths: ["packages/udwave-signal/**", ".github/workflows/signal.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    defaults:
+      run:
+        working-directory: packages/udwave-signal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[test]" build
+      - run: python -m pytest -q
+      - run: python examples/packet_study.py
+      - run: python -m build

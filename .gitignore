@@ -14,3 +14,7 @@ venv/
 *.eps
 *.png
 *.pdf
+.ruff_cache/
+.coverage
+study-output/
+example-output/
