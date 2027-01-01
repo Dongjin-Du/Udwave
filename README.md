@@ -1,88 +1,88 @@
-# UDwave
+# Wave2Decision
 
-**From guided-wave measurements to cost-sensitive decisions.**
+**Python tools for structural health monitoring with ultrasonic guided waves.**
 
-Choose a repeatable wave packet, estimate how a damage indicator changes across
-specimens, then select an action using the consequences of each possible error.
-All three Python packages work independently.
+Which echo repeats across sensor installations? Which damage indicator separates healthy and damaged specimens? When should a reading trigger an inspection?
 
-[01 Signal](packages/udwave-signal/) · [02 Indicator](packages/udwave-indicator/) · [03 DeciPath](packages/decipath/)
+Wave2Decision helps engineers select repeatable wave packets, compare damage indicators and evaluate inspection rules on new measurements. Use all three packages together or start with the signals, indicators or distributions you already have.
 
-## From repeated measurements to a packet
+[Run the example](#run-the-example) · [Choose a package](#choose-a-package) · [Methods and validation](#methods-and-validation) · [MIT license](LICENSE)
 
-A large echo can move between installations. Which smaller packet stays in place?
-UDwave Signal learns a time window from repeated reference measurements and applies it to
-new specimens. It retains both the locked window and the measured arrival, so changes
-in transit time remain visible.
+## What changes when missing damage costs more?
 
-![Five synthetic measurements showing the more repeatable early packet and a stronger later echo](packages/udwave-signal/docs/packet-selection.svg)
+Two indicators screen the same ten healthy and ten damaged specimens. **Precise** misses two damaged specimens and raises no false alarms. **Sensitive** catches all ten but raises three false alarms. Which would you deploy?
 
-The synthetic example uses five installations with seven pulses each. The earlier
-packet has a timing standard deviation of 0.40 µs, compared with 4.02 µs for the
-larger echo. On the next specimen the packet shifts to 123 µs while the window
-stays centered at 120 µs. A missing target is flagged.
+![Synthetic screening example. The two indicators have equal risk at a missed detection weight of 3. Sensitive has lower risk above 3.](packages/decipath/docs/cost-sensitivity.svg)
 
-## From packets to indicator distributions
+In this synthetic example, a false alarm has weight 2. Both indicators have a weighted risk of 0.60 when a miss has weight 3. Raise that weight to 8 and the risk becomes **1.60 for Precise** and **0.60 for Sensitive**. The measurements and separation rankings stay the same.
 
-UDwave Indicator compares repeated measurements in both directions, including
-each sample against itself. Each matrix entry retains the observed differences,
-pair identifiers, probability weights and an optional fitted model.
+You can also [keep the indicator and adjust its threshold](packages/decipath/examples/sensitivity.py), or [use the same reading to decide whether to flag, retest or stop](packages/decipath/examples/three_decisions.py).
 
-![Synthetic EDR distributions for two sample groups](packages/udwave-indicator/docs/distribution-matrix.svg)
+## Run the example
 
-Four measurements of A and three of B produce 12 A/B comparisons. With seven
-pulses per measurement you can instead keep 588 pulse pairs. Their shared
-measurement IDs matter when assessing uncertainty.
-
-## From distributions to decisions
-
-DeciPath ranks indicators by how well they separate states. A second calculation
-compares their expected losses for one specific decision. Each additional decision
-can reuse those distributions with its own costs and actions.
-
-![Changing a miss weight changes which indicator minimizes risk](packages/decipath/docs/cost-sensitivity.svg)
-
-In this synthetic example, the false alarm weight stays at 2. Once the weight of
-a missed detection exceeds 3, the preferred indicator changes. The measurements
-and their separation ranks stay the same.
-
-## Get started
-
-From this repository's root, using Python 3.10 or newer:
+From the repository root, use Python 3.10 or newer. All examples generate their own data.
 
 ~~~sh
-python -m pip install ./packages/udwave-signal ./packages/udwave-indicator ./packages/decipath
-python packages/udwave-signal/examples/packet_study.py --out study-output
-python packages/udwave-indicator/examples/indicator_study.py --out indicator-output
+python -m pip install ./packages/decipath
 python packages/decipath/examples/indicator_choice.py
+~~~
+
+Open `decision-output/ranking.csv` to see the scores and ranks. Compare `risk-1.csv`, `risk-3.csv` and `risk-8.csv` to see how false alarms and missed detections contribute to each decision.
+
+To start with raw signals, add the other two packages to the same environment and run the [full example](packages/decipath/examples/udwave_bridge.py).
+
+~~~sh
+python -m pip install ./packages/udwave-signal ./packages/udwave-indicator
 python packages/decipath/examples/udwave_bridge.py
 ~~~
 
-[Signal package](packages/udwave-signal/) · [API and data format](packages/udwave-signal/docs/api.md) · [中文手册](packages/udwave-signal/docs/api.zh-CN.md) · [Example](packages/udwave-signal/examples/packet_study.py)
+This example extracts two synchronized paths, compares six indicators and fits alarm thresholds on a training batch. It then applies the fixed thresholds to a separate batch. Inspect `decision-output/udwave/validation-risk.csv` for conditional action probabilities and risk contributions.
 
-[Indicator package](packages/udwave-indicator/) · [Indicator API](packages/udwave-indicator/docs/api.md) · [指标中文手册](packages/udwave-indicator/docs/api.zh-CN.md) · [Example](packages/udwave-indicator/examples/indicator_study.py)
+## Choose a package
 
-[DeciPath package](packages/decipath/) · [Decision API](packages/decipath/docs/api.md) · [决策中文手册](packages/decipath/docs/api.zh-CN.md) · [All three packages](packages/decipath/examples/udwave_bridge.py)
+Each package installs independently. You can exchange data in memory or through files.
 
-## Project layout
+| Start with | Package | Get | API guides |
+| --- | --- | --- | --- |
+| Repeated ultrasonic traces | [UDwave Signal](packages/udwave-signal/) | Time windows, arrival times, quality flags and candidate modes | [English](packages/udwave-signal/docs/api.md) · [中文](packages/udwave-signal/docs/api.zh-CN.md) |
+| Windowed signals or arrays | [UDwave Indicator](packages/udwave-indicator/) | Pairwise distributions of damage indicator differences, with measurement IDs and weights | [English](packages/udwave-indicator/docs/api.md) · [中文](packages/udwave-indicator/docs/api.zh-CN.md) |
+| Scalar observations or fitted distributions | [DeciPath](packages/decipath/) | Indicator rankings, thresholds, actions and expected losses under explicit costs | [English](packages/decipath/docs/api.md) · [中文](packages/decipath/docs/api.zh-CN.md) |
 
-Each package has its own installation and public interface. Measurements cross package
-boundaries as arrays with row IDs or as CSV and JSON files.
+## Methods and validation
 
-| Package | Role | Status in this repository |
-| --- | --- | --- |
-| **udwave-signal** | Repeated Tx/Rx traces to packet windows, quality flags and candidate modes | Available from source |
-| **udwave-indicator** | Signal preparation, six indicators, user-defined metrics and pairwise distributions | Available from source |
-| **decipath** | Distribution comparison, indicator ranking and cost-sensitive decisions | Available from source |
+<details>
+<summary><strong>How do you select a repeatable wave packet?</strong></summary>
 
-Signal processing has no dependency on either downstream project. The measurement
-example and dispersion table are synthetic. Use independent experimental records to
-validate a window before interpreting damage.
+In the [packet selection example](packages/udwave-signal/examples/packet_study.py), the weaker packet has an arrival-time standard deviation of 0.40 µs across five installations. The stronger echo varies by 4.02 µs. Fixing the window on the reference measurements preserves a later arrival shift on the next specimen.
 
-## Earlier research implementation
+![The weaker early packet is more repeatable across installations. A missing target is flagged.](packages/udwave-signal/docs/packet-selection.svg)
 
-The original research code and its setup instructions remain on
-[legacy/paper-5c47b6f](https://github.com/Dongjin-Du/Udwave/tree/legacy/paper-5c47b6f).
-The new packages use separate import names and APIs.
+You can supply an external dispersion table to identify plausible modes. The software reports matches and timing residuals. A match alone does not establish which modes produced the packet.
 
-[MIT license](LICENSE)
+</details>
+
+<details>
+<summary><strong>How many independent measurements do the comparisons represent?</strong></summary>
+
+The [six-indicator example](packages/udwave-indicator/examples/indicator_study.py) compares four measurements of A with three of B. Averaging seven pulses per measurement yields 12 differences. Comparing all pulse pairs yields 588 differences from the same seven measurements. The matrix preserves the source IDs and comparison direction.
+
+![The four directed EDR distributions for reference and test groups A and B.](packages/udwave-indicator/docs/distribution-matrix.svg)
+
+The package includes EMI, EDR, IDC, SC, MIEM and CSDI. You can supply your own signal preparation function, indicator or distribution model.
+
+</details>
+
+<details>
+<summary><strong>How do you compare decision rules?</strong></summary>
+
+DeciPath includes 16 distribution metrics. The default ranking averages ranks for overlap, Jensen–Shannon divergence, Kolmogorov–Smirnov distance and direction-independent AUC separation.
+
+Each decision requires a matrix of costs weighted by state probabilities, or equivalent weights supplied directly. Rows represent true states and columns represent available actions. Choose ordered thresholds, a Bayesian rule or a custom policy. Compare candidate indicators under the same costs and validation split.
+
+</details>
+
+For experimental work, split data by independent specimens or installations before selecting windows, constructing pairs or fitting models. All results shown here use synthetic data.
+
+## Research history
+
+The [original research implementation and setup instructions](https://github.com/Dongjin-Du/Udwave/tree/legacy/paper-5c47b6f) remain available on the legacy branch. The three current packages have separate Python APIs.
