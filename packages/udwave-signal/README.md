@@ -20,7 +20,7 @@ python examples/packet_study.py --out example-output
 Or install directly from this repository:
 
 ~~~sh
-python -m pip install "udwave-signal @ git+https://github.com/Dongjin-Du/Udwave.git@main#subdirectory=packages/udwave-signal"
+python -m pip install "udwave-signal @ git+https://github.com/Dongjin-Du/Wave2Decision.git@main#subdirectory=packages/udwave-signal"
 ~~~
 
 The example generates known synthetic packets and a missing target. It exports an

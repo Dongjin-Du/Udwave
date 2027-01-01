@@ -24,7 +24,7 @@ python examples/indicator_study.py --out indicator-output
 Or install the package from the repository:
 
 ~~~sh
-python -m pip install "udwave-indicator @ git+https://github.com/Dongjin-Du/Udwave.git@main#subdirectory=packages/udwave-indicator"
+python -m pip install "udwave-indicator @ git+https://github.com/Dongjin-Du/Wave2Decision.git@main#subdirectory=packages/udwave-indicator"
 ~~~
 
 ## A hand-checkable example

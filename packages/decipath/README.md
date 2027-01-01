@@ -23,7 +23,7 @@ python examples/three_decisions.py
 Or install just this package from the repository.
 
 ~~~sh
-python -m pip install "decipath @ git+https://github.com/Dongjin-Du/Udwave.git@main#subdirectory=packages/decipath"
+python -m pip install "decipath @ git+https://github.com/Dongjin-Du/Wave2Decision.git@main#subdirectory=packages/decipath"
 ~~~
 
 ## Compare two indicators

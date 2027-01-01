@@ -85,4 +85,4 @@ For experimental work, split data by independent specimens or installations befo
 
 ## Research history
 
-The [original research implementation and setup instructions](https://github.com/Dongjin-Du/Udwave/tree/legacy/paper-5c47b6f) remain available on the legacy branch. The three current packages have separate Python APIs.
+The [original research implementation and setup instructions](https://github.com/Dongjin-Du/Wave2Decision/tree/legacy/paper-5c47b6f) remain available on the legacy branch. The three current packages have separate Python APIs.
